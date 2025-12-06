@@ -105,18 +105,20 @@ st.markdown("""
     }
     .stButton > button {
         width: 100%;
-        background-color: #FF4B4B !important;
-        color: white !important;
-        font-weight: bold !important;
         border: none;
         padding: 10px;
         border-radius: 5px;
         transition: all 0.3s ease;
+        font-size: 18px;
+        font-weight: bold;
     }
-    .stButton > button:hover {
-        background-color: #FF0000 !important;
-        transform: scale(1.02);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+   .stButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    .stButton > button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     </style>
     """, unsafe_allow_html=True)
@@ -131,7 +133,7 @@ with st.form(key='emotion_form'):
     # Center the button
     col1, col2, col3 = st.columns([1, 1, 1])
     with col2:
-        submit_button = st.form_submit_button(label='Predict Emotion')
+        submit_button = st.form_submit_button(label='Predict Emotion',type="primary")
 
 # Prediction Logic
 if submit_button:
