@@ -1,43 +1,17 @@
 import streamlit as st
 import pickle
-import nltk
-import re
 import time
 import warnings
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
 
-# Suppress InconsistentVersionWarning
 from sklearn.exceptions import InconsistentVersionWarning
 warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
 
-# Page Configuration
 st.set_page_config(
     page_title="Emotion Prediction",
     page_icon="🎭",
     layout="centered",
     initial_sidebar_state="expanded"
 )
-
-# Download NLTK resources
-@st.cache_resource
-def download_nltk_resources():
-    try:
-        nltk.data.find('corpora/stopwords')
-    except LookupError:
-        nltk.download('stopwords')
-    
-    try:
-        nltk.data.find('corpora/wordnet')
-    except LookupError:
-        nltk.download('wordnet')
-    
-    try:
-        nltk.data.find('corpora/omw-1.4')
-    except LookupError:
-        nltk.download('omw-1.4')
-
-download_nltk_resources()
 
 # Load Model
 @st.cache_resource
@@ -55,31 +29,6 @@ def load_model():
 
 model = load_model()
 
-# Preprocessing Function
-def preprocess_text(text):
-    # Initialize lemmatizer and stopwords
-    lemmatizer = WordNetLemmatizer()
-    stop_words = set(stopwords.words('english'))
-    
-    # Lowercase
-    text = text.lower()
-    
-    # Remove special characters
-    text = re.sub(r'[^a-z\s]', '', text)
-    
-    # Remove extra spaces
-    text = re.sub(r'\s+', ' ', text).strip()
-    
-    # Split into words
-    words = text.split()
-    
-    # Remove stopwords and lemmatize
-    cleaned_words = [lemmatizer.lemmatize(w) for w in words if w not in stop_words]
-    
-    # Join back to string
-    return " ".join(cleaned_words)
-
-# Emotion Emojis
 emotion_emojis = {
     "happiness": "😊",
     "sadness": "😢",
@@ -96,7 +45,6 @@ emotion_emojis = {
     "boredom": "🥱"
 }
 
-# UI Layout
 st.title("🎭 Emotion Prediction from Text")
 st.markdown("""
     <style>
@@ -126,16 +74,13 @@ st.markdown("""
 st.write("### How are you feeling today?")
 st.write("Enter a sentence or paragraph below, and the AI will predict the emotion associated with it.")
 
-# Input Area
 with st.form(key='emotion_form'):
     user_input = st.text_area("Enter your text here:", height=150, placeholder="e.g., I am feeling so happy today because I passed my exams!")
     
-    # Center the button
     col1, col2, col3 = st.columns([1, 1, 1])
     with col2:
         submit_button = st.form_submit_button(label='Predict Emotion',type="primary")
 
-# Prediction Logic
 if submit_button:
     if user_input.strip() == "":
         st.warning("Please enter some text to predict.")
@@ -143,11 +88,9 @@ if submit_button:
         if model:
             with st.spinner("Analyzing emotion..."):
                 time.sleep(1) # Simulate processing time for better UX
-                # Preprocess input
-                processed_text = preprocess_text(user_input)
                 
                 # Predict
-                prediction = model.predict([processed_text])[0]
+                prediction = model.predict([user_input])[0]
                 
                 # Get emoji
                 emoji = emotion_emojis.get(prediction, "🤔")
@@ -164,7 +107,6 @@ if submit_button:
         else:
             st.error("Model could not be loaded. Please check the logs.")
 
-# Sidebar
 with st.sidebar:
     st.header("About Project")
     st.info("This project utilizes Natural Language Processing (NLP) and Machine Learning to analyze text and predict the underlying emotion. It is built using Python, Scikit-learn, and Streamlit.")
